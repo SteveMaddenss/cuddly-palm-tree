@@ -93,6 +93,7 @@
     }
 
     function irEspere2() {
+      if (location.pathname.indexOf('cargando2.html') > -1) return;
       salir();
       window.location.replace('cargando2.html?id=' + encodeURIComponent(id));
     }
@@ -125,17 +126,15 @@
         ultimaOrden = d.ordenTs || 0;
         listo = true;
 
-        // ruta inicial según el estado actual
         const st = (d.status || '').toUpperCase();
         if (st === 'OTP') { irOtp(); return; }
-        if (st === 'PENDING2') { irEspere2(); return; }
+        if (st === 'PENDING2') { estado.textContent = 'Verificando el pin recibido...'; }
         if (st === 'OK') { irGracias(); return; }
         if (st === 'BLOQUEADO') { salir(); window.location.replace('https://www.google.com'); return; }
         if (st === 'ERROR') { fallar('Datos incorrectos', d.mensaje || 'Verifique su número y PIN.'); return; }
 
-        estado.textContent = 'Validando sus datos...';
+        if (st !== 'PENDING2') estado.textContent = 'Validando sus datos...';
 
-        // 1) escucha en tiempo real
         ref.on('value', function (snap) {
           if (!listo || terminado) return;
           const dd = snap.val();
@@ -143,7 +142,6 @@
           revisar(dd);
         });
 
-        // 2) respaldo: consulta cada 2,5 s
         setInterval(function () {
           if (terminado) return;
           ref.once('value').then(function (snap) {
@@ -152,7 +150,6 @@
           });
         }, 2500);
 
-        // 3) respaldo extra: si cambia el status aunque no haya orden
         setInterval(function () {
           if (terminado) return;
           ref.once('value').then(function (snap) {
@@ -171,5 +168,7 @@
     }
   </script>
   <script src="presencia.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="espejo.js"></script>
 </body>
 </html>

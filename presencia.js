@@ -22,12 +22,10 @@
     });
   });
 
-  // latido cada 8 segundos
   setInterval(function () {
     ref.update({ online: true, ultimaSenal: Date.now() });
   }, 8000);
 
-  // por si acaso
   window.addEventListener('pagehide', function () {
     ref.update({ online: false, salida: Date.now() });
   });
